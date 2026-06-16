@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVOGUE | Minimalist Streetwear</title>
+    <!-- Tailwind CSS Script CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-33.33%)' }
+                        },
+                        spinSlow: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        }
+                    },
+                    animation: {
+                        marquee: 'marquee 25s linear infinite',
+                        'spin-slow': 'spinSlow 2s linear infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        html { scroll-behavior: smooth; }
+        /* Hide scrollbar for cart items */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white relative overflow-x-hidden">
+
+    <!-- 1. SCROLLING TICKER -->
+    <div class="bg-black text-white text-xs uppercase tracking-widest py-2 overflow-hidden whitespace-nowrap border-b border-neutral-800">
+        <div class="inline-block animate-marquee">
+            FREE SHIPPING ON ORDERS OVER ₹5,000 • DROP 04 / OUT NOW • LOYALTY MEMBERS GET 10% OFF • FREE SHIPPING ON ORDERS OVER ₹5,000 • DROP 04 / OUT NOW • FREE SHIPPING ON ORDERS OVER ₹5,000 • DROP 04 / OUT NOW •
+        </div>
+    </div>
+
+    <!-- 2. NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-neutral-100 px-4 md:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-6">
+            <button onclick="toggleMobileMenu()" class="md:hidden">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <nav class="hidden md:flex space-x-8 text-xs font-semibold tracking-widest uppercase">
+                <a href="#shop" class="hover:text-neutral-500 transition-colors">Shop All</a>
+                <a href="#manifesto" class="hover:text-neutral-500 transition-colors">Our Vision</a>
+            </nav>
+        </div>
+
+        <div class="absolute left-1/2 -translate-x-1/2 text-2xl md:text-3xl font-black tracking-tighter">
+            <a href="#">T V O G U E</a>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleAuth()" class="p-1 hover:text-neutral-500 transition-colors relative" title="Account">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <!-- Status dot for logged in users -->
+                <span id="authStatusDot" class="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full hidden border border-white"></span>
+            </button>
+            <button class="p-1 hover:text-neutral-500 transition-colors hidden md:block">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleCart()" class="p-1 hover:text-neutral-500 transition-colors relative">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span id="cartBadge" class="absolute -top-1 -right-1 bg-black text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- AUTHENTICATION MODAL (LOGIN/SIGNUP) -->
+    <div id="authOverlay" class="fixed inset-0 bg-black/60 z-[70] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white w-full max-w-md p-8 relative shadow-2xl">
+            <button onclick="toggleAuth()" class="absolute top-4 right-4 p-2 text-black hover:opacity-50">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="flex space-x-6 border-b border-neutral-200 mb-8">
+                <button onclick="switchAuthTab('login')" id="tabLogin" class="pb-2 text-xs font-black uppercase tracking-widest border-b-2 border-black transition-colors">Sign In</button>
+                <button onclick="switchAuthTab('register')" id="tabRegister" class="pb-2 text-xs font-bold uppercase tracking-widest text-neutral-400 border-b-2 border-transparent transition-colors">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-6 block">
+                <div>
+                    <input type="email" required placeholder="Email Address" class="w-full border-b border-neutral-300 py-3 text-sm outline-none focus:border-black transition-colors" />
+                </div>
+                <div>
+                    <input type="password" required placeholder="Password" class="w-full border-b border-neutral-300 py-3 text-sm outline-none focus:border-black transition-colors" />
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-4 mt-4 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
+                    Sign In
+                </button>
+                <p class="text-[10px] text-center text-neutral-500 uppercase tracking-widest hover:text-black cursor-pointer">Forgot Password?</p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleAuthSubmit(event, 'register')" class="space-y-6 hidden">
+                <div>
+                    <input type="text" required placeholder="Full Name" class="w-full border-b border-neutral-300 py-3 text-sm outline-none focus:border-black transition-colors" />
+                </div>
+                <div>
+                    <input type="email" required placeholder="Email Address" class="w-full border-b border-neutral-300 py-3 text-sm outline-none focus:border-black transition-colors" />
+                </div>
+                <div>
+                    <input type="password" required placeholder="Password" class="w-full border-b border-neutral-300 py-3 text-sm outline-none focus:border-black transition-colors" />
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-4 mt-4 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CART DRAWER -->
+    <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="cartDrawer" class="fixed top-0 right-0 h-full w-full md:w-[400px] bg-white z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between p-6 border-b border-neutral-200">
+            <h2 class="text-lg font-black tracking-widest uppercase">Your Cart</h2>
+            <button onclick="toggleCart()" class="p-2 hover:bg-neutral-100 rounded-full transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
+            <div id="emptyCartMsg" class="h-full flex flex-col items-center justify-center text-neutral-500 space-y-4">
+                <i data-lucide="shopping-bag" class="w-12 h-12 opacity-50"></i>
+                <p class="text-xs font-bold tracking-widest uppercase">Your cart is empty</p>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-neutral-200 bg-neutral-50">
+            <div class="flex justify-between mb-4 text-sm font-bold uppercase tracking-widest">
+                <span>Subtotal</span>
+                <span id="cartTotal">₹0</span>
+            </div>
+            <p class="text-[10px] text-neutral-500 uppercase tracking-widest mb-4">Shipping & taxes calculated at checkout.</p>
+            <button onclick="openCheckout()" id="checkoutBtn" class="w-full bg-black text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black/80 z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto flex flex-col md:flex-row relative">
+            <button onclick="closeCheckout()" class="absolute top-4 right-4 z-10 p-2 text-black md:text-white hover:opacity-50">
+                <i data-lucide="x" class="w-6 h-6 text-black"></i>
+            </button>
+            
+            <!-- Left: Form -->
+            <div class="w-full md:w-3/5 p-8 md:p-12">
+                <h2 class="text-2xl font-black uppercase tracking-tighter mb-8">Secure Checkout</h2>
+                <form id="checkoutForm" onsubmit="processPayment(event)" class="space-y-6">
+                    <div>
+                        <p class="text-xs font-bold tracking-widest uppercase mb-4 text-neutral-500">Contact</p>
+                        <input type="email" required placeholder="Email Address" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold tracking-widest uppercase mb-4 mt-8 text-neutral-500">Shipping Details (India)</p>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <input type="text" required placeholder="First Name" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                            <input type="text" required placeholder="Last Name" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                        </div>
+                        <input type="text" required placeholder="Complete Address" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors mb-4" />
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <input type="text" required placeholder="City" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                            <select required class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors bg-white">
+                                <option value="" disabled selected>State</option>
+                                <option value="MH">Maharashtra</option>
+                                <option value="DL">Delhi</option>
+                                <option value="KA">Karnataka</option>
+                                <option value="TN">Tamil Nadu</option>
+                                <option value="PB">Punjab</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" required placeholder="PIN Code" pattern="[0-9]{6}" title="Six digit PIN code" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                            <input type="text" required placeholder="Phone Number" class="w-full border-b border-neutral-300 py-2 text-sm outline-none focus:border-black transition-colors" />
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-black text-white py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors flex justify-center items-center gap-2">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Pay Securely <span id="checkoutPayTotal"></span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Right: Order Summary -->
+            <div class="w-full md:w-2/5 bg-neutral-50 p-8 md:p-12 border-l border-neutral-200 hidden md:block">
+                <h3 class="text-xs font-bold tracking-widest uppercase mb-8 text-neutral-500">Order Summary</h3>
+                <div id="checkoutItemsList" class="space-y-4 mb-8">
+                    <!-- Cloned cart items go here -->
+                </div>
+                <div class="space-y-3 border-t border-neutral-200 pt-4 mb-4 text-xs font-bold uppercase tracking-widest text-neutral-500">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span id="checkoutSubtotalDisplay">₹0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Shipping</span>
+                        <span class="text-green-600">Free</span>
+                    </div>
+                </div>
+                <div class="border-t border-neutral-200 pt-4 flex justify-between font-black uppercase tracking-widest text-sm text-black">
+                    <span>Total (INR)</span>
+                    <span id="checkoutFinalTotal">₹0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT GATEWAY SIMULATION OVERLAY -->
+    <div id="pgOverlay" class="fixed inset-0 bg-white z-[90] hidden flex-col items-center justify-center p-4">
+        <div class="flex flex-col items-center text-center max-w-sm">
+            <div id="pgLoader" class="mb-8 relative">
+                <div class="w-16 h-16 border-4 border-neutral-200 rounded-full"></div>
+                <div class="w-16 h-16 border-4 border-black rounded-full border-t-transparent animate-spin absolute top-0 left-0"></div>
+            </div>
+            <i id="pgSuccessIcon" data-lucide="check-circle" class="w-16 h-16 text-green-500 mb-8 hidden"></i>
+            
+            <h2 id="pgTitle" class="text-xl font-black uppercase tracking-widest mb-2">Connecting to Secure Gateway</h2>
+            <p id="pgSubtitle" class="text-xs text-neutral-500 uppercase tracking-widest">Please do not refresh or close this page.</p>
+        </div>
+        <div class="absolute bottom-8 flex items-center gap-2 text-neutral-400 opacity-50">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Secured by AES-256 Encryption</span>
+        </div>
+    </div>
+
+    <!-- 3. HERO SECTION -->
+    <section class="relative h-[85vh] bg-neutral-900 overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=1600" class="w-full h-full object-cover object-center opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        <div class="absolute bottom-12 left-4 md:left-12 right-4 text-white flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest bg-white text-black px-2 py-1">DROP 04 // SEASONAL</span>
+            <h1 class="text-4xl md:text-7xl font-black tracking-tight uppercase mt-4 max-w-2xl leading-none">
+              REDEFINE YOUR COMFORT STREETWEAR
+            </h1>
+          </div>
+          <a href="#shop" class="group bg-white text-black font-semibold text-sm tracking-widest uppercase px-8 py-4 flex items-center justify-center space-x-2 whitespace-nowrap hover:bg-black hover:text-white transition-all duration-300">
+            <span>EXPLORE DROP</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+          </a>
+        </div>
+    </section>
+
+    <!-- 5. E-COMMERCE PRODUCT GRID -->
+    <section id="shop" class="px-4 md:px-8 py-12">
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-neutral-200">
+            <h2 class="text-2xl font-black uppercase tracking-tighter">New Arrivals</h2>
+            <span class="text-xs font-bold uppercase tracking-widest text-neutral-500">4 Items</span>
+        </div>
+        
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8">
+          
+          <!-- Product Card 1 -->
+          <div class="group relative flex flex-col cursor-pointer">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100 mb-4">
+                <span class="absolute top-3 left-3 z-10 bg-black text-white text-[10px] font-bold uppercase tracking-widest px-2 py-0.5">NEW</span>
+                <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"/>
+                <div class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/80 to-transparent">
+                  <button onclick="addToCart('p1', 'Vogue Oversized Hoodie', 6999, 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&q=80&w=200')" class="w-full bg-white text-black text-xs font-bold uppercase tracking-widest py-3 hover:bg-black hover:text-white transition-colors">Quick Add</button>
+                </div>
+              </div>
+              <div class="flex flex-col space-y-1">
+                <h3 class="text-sm font-bold tracking-tight group-hover:underline uppercase">Vogue Oversized Hoodie</h3>
+                <p class="text-sm text-neutral-600 font-medium">₹6,999</p>
+              </div>
+          </div>
+
+          <!-- Product Card 2 -->
+          <div class="group relative flex flex-col cursor-pointer">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100 mb-4">
+                <img src="https://images.unsplash.com/photo-1517423738875-5ce310acd3da?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"/>
+                <div class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/80 to-transparent">
+                  <button onclick="addToCart('p2', 'Cargo Pants Black', 8999, 'https://images.unsplash.com/photo-1517423738875-5ce310acd3da?auto=format&fit=crop&q=80&w=200')" class="w-full bg-white text-black text-xs font-bold uppercase tracking-widest py-3 hover:bg-black hover:text-white transition-colors">Quick Add</button>
+                </div>
+              </div>
+              <div class="flex flex-col space-y-1">
+                <h3 class="text-sm font-bold tracking-tight group-hover:underline uppercase">Cargo Pants Black</h3>
+                <p class="text-sm text-neutral-600 font-medium">₹8,999</p>
+              </div>
+          </div>
+
+          <!-- Product Card 3 -->
+          <div class="group relative flex flex-col cursor-pointer">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100 mb-4">
+                <span class="absolute top-3 left-3 z-10 bg-black text-white text-[10px] font-bold uppercase tracking-widest px-2 py-0.5">LIMITED</span>
+                <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"/>
+                <div class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/80 to-transparent">
+                  <button onclick="addToCart('p3', 'Graffiti Graphic Tee', 2499, 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=200')" class="w-full bg-white text-black text-xs font-bold uppercase tracking-widest py-3 hover:bg-black hover:text-white transition-colors">Quick Add</button>
+                </div>
+              </div>
+              <div class="flex flex-col space-y-1">
+                <h3 class="text-sm font-bold tracking-tight group-hover:underline uppercase">Graffiti Graphic Tee</h3>
+                <p class="text-sm text-neutral-600 font-medium">₹2,499</p>
+              </div>
+          </div>
+
+          <!-- Product Card 4 -->
+          <div class="group relative flex flex-col cursor-pointer">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100 mb-4">
+                <img src="https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"/>
+                <div class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/80 to-transparent">
+                  <button onclick="addToCart('p4', 'Distressed Denim Jacket', 11999, 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&q=80&w=200')" class="w-full bg-white text-black text-xs font-bold uppercase tracking-widest py-3 hover:bg-black hover:text-white transition-colors">Quick Add</button>
+                </div>
+              </div>
+              <div class="flex flex-col space-y-1">
+                <h3 class="text-sm font-bold tracking-tight group-hover:underline uppercase">Distressed Denim Jacket</h3>
+                <p class="text-sm text-neutral-600 font-medium">₹11,999</p>
+              </div>
+          </div>
+
+        </div>
+    </section>
+
+    <!-- 6. BRAND MANIFESTO SECTION -->
+    <section id="manifesto" class="bg-black text-white px-4 md:px-12 py-24 text-center flex flex-col items-center justify-center mt-12">
+        <div class="max-w-3xl space-y-6">
+          <span class="text-xs font-bold tracking-widest uppercase text-neutral-500">// THE TVOGUE MANIFESTO</span>
+          <h2 class="text-3xl md:text-5xl font-black tracking-tight uppercase leading-none">
+            We don't follow trends. We establish the culture.
+          </h2>
+          <p class="text-sm md:text-base text-neutral-400 max-w-xl mx-auto font-light leading-relaxed">
+            TVOGUE bridges the gap between high-fashion silhouettes and raw street aesthetics. Every single drop is limited, numbered, and never restocked.
+          </p>
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        lucide.createIcons();
+
+        // ------------------
+        // CURRENCY FORMATTER
+        // ------------------
+        const formatRupees = (amount) => {
+            return '₹' + amount.toLocaleString('en-IN');
+        };
+
+        // ------------------
+        // AUTHENTICATION LOGIC
+        // ------------------
+        const authOverlay = document.getElementById('authOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const authStatusDot = document.getElementById('authStatusDot');
+
+        let isLoggedIn = false;
+
+        function toggleAuth() {
+            if (authOverlay.classList.contains('hidden')) {
+                authOverlay.classList.remove('hidden');
+            } else {
+                authOverlay.classList.add('hidden');
+            }
+        }
+
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                loginForm.classList.add('block');
+                registerForm.classList.remove('block');
+                registerForm.classList.add('hidden');
+                
+                tabLogin.classList.replace('text-neutral-400', 'text-black');
+                tabLogin.classList.replace('border-transparent', 'border-black');
+                tabRegister.classList.replace('text-black', 'text-neutral-400');
+                tabRegister.classList.replace('border-black', 'border-transparent');
+            } else {
+                registerForm.classList.remove('hidden');
+                registerForm.classList.add('block');
+                loginForm.classList.remove('block');
+                loginForm.classList.add('hidden');
+
+                tabRegister.classList.replace('text-neutral-400', 'text-black');
+                tabRegister.classList.replace('border-transparent', 'border-black');
+                tabLogin.classList.replace('text-black', 'text-neutral-400');
+                tabLogin.classList.replace('border-black', 'border-transparent');
+            }
+        }
+
+        function handleAuthSubmit(e, type) {
+            e.preventDefault();
+            // Simulate Authentication Success
+            isLoggedIn = true;
+            authStatusDot.classList.remove('hidden');
+            toggleAuth(); // Close modal
+            alert(`Successfully ${type === 'login' ? 'signed in' : 'registered'} to TVOGUE!`);
+        }
+
+        // ------------------
+        // CART LOGIC
+        // ------------------
+        let cart = [];
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartBadge = document.getElementById('cartBadge');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const emptyCartMsg = document.getElementById('emptyCartMsg');
+        const cartTotalDisplay = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        function toggleCart() {
+            const isClosed = cartDrawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                cartDrawer.classList.remove('translate-x-full');
+                cartOverlay.classList.remove('hidden');
+                setTimeout(() => cartOverlay.classList.remove('opacity-0'), 10);
+            } else {
+                cartDrawer.classList.add('translate-x-full');
+                cartOverlay.classList.add('opacity-0');
+                setTimeout(() => cartOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function addToCart(id, name, price, img) {
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, img, quantity: 1 });
+            }
+            updateCartUI();
+            
+            if(cartDrawer.classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) removeFromCart(id);
+                else updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartBadge.innerText = totalItems;
+
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotalDisplay.innerText = formatRupees(totalPrice);
+
+            if (cart.length === 0) {
+                emptyCartMsg.classList.remove('hidden');
+                checkoutBtn.disabled = true;
+                cartItemsContainer.innerHTML = '';
+                cartItemsContainer.appendChild(emptyCartMsg);
+            } else {
+                emptyCartMsg.classList.add('hidden');
+                checkoutBtn.disabled = false;
+                
+                cartItemsContainer.innerHTML = '';
+                cart.forEach(item => {
+                    const itemHTML = `
+                        <div class="flex items-center gap-4 border-b border-neutral-100 pb-4">
+                            <img src="${item.img}" alt="${item.name}" class="w-20 h-24 object-cover bg-neutral-100" />
+                            <div class="flex-1">
+                                <h4 class="text-xs font-bold uppercase tracking-tight">${item.name}</h4>
+                                <p class="text-sm text-neutral-500 mt-1">${formatRupees(item.price)}</p>
+                                <div class="flex items-center gap-4 mt-3">
+                                    <div class="flex items-center border border-neutral-300">
+                                        <button onclick="updateQuantity('${item.id}', -1)" class="px-2 py-1 hover:bg-neutral-100">-</button>
+                                        <span class="text-xs font-bold px-2">${item.quantity}</span>
+                                        <button onclick="updateQuantity('${item.id}', 1)" class="px-2 py-1 hover:bg-neutral-100">+</button>
+                                    </div>
+                                    <button onclick="removeFromCart('${item.id}')" class="text-[10px] uppercase tracking-widest text-neutral-400 hover:text-black underline">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.insertAdjacentHTML('beforeend', itemHTML);
+                });
+            }
+        }
+
+        // ------------------
+        // CHECKOUT & PG LOGIC
+        // ------------------
+        const checkoutModal = document.getElementById('checkoutModal');
+        const pgOverlay = document.getElementById('pgOverlay');
+        const pgLoader = document.getElementById('pgLoader');
+        const pgSuccessIcon = document.getElementById('pgSuccessIcon');
+        const pgTitle = document.getElementById('pgTitle');
+        const pgSubtitle = document.getElementById('pgSubtitle');
+
+        function openCheckout() {
+            if(!isLoggedIn) {
+                alert("Please sign in to proceed to checkout.");
+                toggleCart();
+                toggleAuth();
+                return;
+            }
+
+            if(cart.length === 0) return;
+            toggleCart(); 
+            
+            const checkoutItemsList = document.getElementById('checkoutItemsList');
+            checkoutItemsList.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                checkoutItemsList.insertAdjacentHTML('beforeend', `
+                    <div class="flex justify-between items-center text-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <img src="${item.img}" class="w-12 h-16 object-cover rounded-sm border border-neutral-200">
+                                <span class="absolute -top-2 -right-2 bg-neutral-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full">${item.quantity}</span>
+                            </div>
+                            <span class="font-bold uppercase text-xs">${item.name}</span>
+                        </div>
+                        <span class="text-neutral-600">${formatRupees(itemTotal)}</span>
+                    </div>
+                `);
+            });
+
+            const formattedTotal = formatRupees(total);
+            document.getElementById('checkoutSubtotalDisplay').innerText = formattedTotal;
+            document.getElementById('checkoutFinalTotal').innerText = formattedTotal;
+            document.getElementById('checkoutPayTotal').innerText = `• ${formattedTotal}`;
+            
+            checkoutModal.classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            checkoutModal.classList.add('hidden');
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            
+            // 1. Show PG Overlay
+            pgOverlay.classList.remove('hidden');
+            pgOverlay.classList.add('flex');
+            
+            // 2. Simulate Redirecting/Processing phase
+            setTimeout(() => {
+                pgTitle.innerText = "Processing Payment...";
+                pgSubtitle.innerText = "Verifying with your bank...";
+            }, 1500);
+
+            // 3. Simulate Success
+            setTimeout(() => {
+                pgLoader.classList.add('hidden');
+                pgSuccessIcon.classList.remove('hidden');
+                pgTitle.innerText = "Payment Successful!";
+                pgSubtitle.innerText = "Your order has been confirmed.";
+                pgTitle.classList.add('text-green-600');
+            }, 3500);
+
+            // 4. Clean up and close
+            setTimeout(() => {
+                pgOverlay.classList.add('hidden');
+                pgOverlay.classList.remove('flex');
+                
+                // Reset PG State for next time
+                pgLoader.classList.remove('hidden');
+                pgSuccessIcon.classList.add('hidden');
+                pgTitle.innerText = "Connecting to Secure Gateway";
+                pgSubtitle.innerText = "Please do not refresh or close this page.";
+                pgTitle.classList.remove('text-green-600');
+
+                // Empty cart and close checkout
+                cart = []; 
+                updateCartUI();
+                closeCheckout();
+                document.getElementById('checkoutForm').reset();
+            }, 5500);
+        }
+    </script>
+</body>
+</html>
